@@ -6,6 +6,7 @@ global timeSig;
 global FFTSig; 
 global mode; 
 global P1All; 
+global buffer; 
 
 %Config 
 PORT = "COM13"; %port connected to PSoC 
@@ -133,7 +134,10 @@ while ishandle(fig)
                 %time plot
                 timeSig = buffer(:, selectedSensor); 
                 set(hline, 'Ydata', timeSig); 
-                title(subplot(2, 2, 2), ['Sensor ' num2str(selectedSensor) ' (Time)']);
+                Mean =  mean(buffer, 1);
+                selectedMean = Mean(:, selectedSensor); 
+                selectedDC = (selectedMean * 5) / 4096;
+                title(subplot(2, 2, 2), ['Sensor ' num2str(selectedSensor) ' (Time)' ' Sensor DC voltage ' num2str(selectedDC) 'V']);
         
                 %FFT plot
                 FFTSig = P1All(:, selectedSensor); 
@@ -186,10 +190,11 @@ function mapClicked(src, event)
     end
 end
 
-function plotButtonPushed(ax, t, adcSig, f, mag, buf, mode, P1All)
+function plotButtonPushed(ax, t, adcSig, f, mag, buffer, mode, P1All)
     global selectedSensor; 
     global mode; 
     global P1All; 
+    global buffer; 
     selectedMode = mode;  
     Time = t'; 
     %disp(size(Time));
@@ -197,7 +202,7 @@ function plotButtonPushed(ax, t, adcSig, f, mag, buf, mode, P1All)
     Freq = f'; 
    % disp(size(Freq));
     Mag = mag; 
-    Mean =  mean(buf, 1);
+    Mean =  mean(buffer, 1);
     selectedMean = Mean(:, selectedSensor); 
 
     maxLen = max(length(ADC), length(Mag));
@@ -274,15 +279,16 @@ function plotButtonPushed(ax, t, adcSig, f, mag, buf, mode, P1All)
   
         %save selected sensor
         for i = 1:length(possibleCells)
-            ADC = buf(:, possibleCells(i)); 
-            mag = P1All(:, possibleCells(i)); 
+            disp(possibleCells(i)); 
+            ADCAdj = buffer(:, possibleCells(i)); 
+              mag = P1All(:, possibleCells(i)); 
             sensor_mean = Mean(:, possibleCells(i)); 
-            maxLenAll = max(length(ADC), length(mag));
+            maxLenAll = max(length(ADCAdj), length(mag));
             mag_padded = [mag; nan(maxLenAll - length(mag), 1)];
             mean_padded = [sensor_mean;nan(maxLenAll - length(sensor_mean), 1)];
             SensorNumber = repmat(possibleCells(i), maxLenAll, 1);
 
-            T = table(SensorNumber,Time, ADC, freq_padded, mag_padded, mean_padded, 'VariableNames', {'Sensor','Time', 'ADC_readings', 'Frequency', 'Magnitude', 'DC_offset'});
+            T = table(SensorNumber,Time, ADCAdj, freq_padded, mag_padded, mean_padded, 'VariableNames', {'Sensor','Time', 'ADC_readings', 'Frequency', 'Magnitude', 'DC_offset'});
             myData{i} = T;
         end
 
@@ -300,14 +306,14 @@ function plotButtonPushed(ax, t, adcSig, f, mag, buf, mode, P1All)
         clear myData;
         myData = cell(1, 25); 
         for i = 1:25
-            ADC = buf(:, i); 
+            ADCAll = buffer(:, i); 
             mag = P1All(:, i); 
             sensor_mean = Mean(:, i); 
-            maxLenAll = max(length(ADC), length(mag));
+            maxLenAll = max(length(ADCAll), length(mag));
             mag_padded = [mag; nan(maxLenAll - length(mag), 1)];
             mean_padded = [sensor_mean;nan(maxLenAll - length(sensor_mean), 1)]; 
             SensorNumber = repmat(i, maxLenAll, 1);
-            T = table(SensorNumber,Time, ADC, freq_padded, mag_padded, mean_padded, 'VariableNames', {'Sensor','Time', 'ADC_readings', 'Frequency', 'Magnitude', 'DC_offset'});
+            T = table(SensorNumber,Time, ADCAll, freq_padded, mag_padded, mean_padded, 'VariableNames', {'Sensor','Time', 'ADC_readings', 'Frequency', 'Magnitude', 'DC_offset'});
             myData{i} = T; 
         end
         finalTable = vertcat(myData{:});

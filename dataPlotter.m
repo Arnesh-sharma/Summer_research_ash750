@@ -1,8 +1,8 @@
 clear; 
 clc; 
 
-T = readtable("Sensor_1_adj_data.xlsx"); 
-dataLen = 4; 
+T = readtable("Sensor_13_adj_data_len_8.xlsx"); 
+
 
 sensorIDs = unique(T.Sensor, 'stable'); 
 
