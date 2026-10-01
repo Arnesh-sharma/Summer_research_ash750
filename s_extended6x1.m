@@ -1,6 +1,7 @@
 
-global sp NS NV NSNSCAP NEXTCAP HEADER TAILER expected_rxbytes count raw data sensorvalues idac capacitor_value ext_capacitor_values value plottype
+global sp NS NV NSNSCAP NEXTCAP HEADER TAILER expected_rxbytes count raw data sensorvalues idac capacitor_value ext_capacitor_values value plottype mode
 % 
+mode = 3; 
 NS = 12;    % number of sensors;
 NV = 100;    % Number of values
 NSNSCAP = 18;
@@ -136,9 +137,10 @@ global NS NV NSNSCAP NEXTCAP  expected_rxbytes count raw data sensorvalues idac 
 end
 
 function myplot6x4(o, e)
-global sensorvalues value count NV capacitor_value ext_capacitor_values plottype
+global sensorvalues value count NV capacitor_value ext_capacitor_values plottype mode
 
-if plottype == 'sensor'
+%if plottype == 'sensor'
+if mode == 1
     figure(1);
     for i = 1:6,
         for j = 1:2,
@@ -155,7 +157,8 @@ if plottype == 'sensor'
     end
 end
 
-if plottype == 'sensor_cap'
+% if plottype == 'sensor_cap'
+if mode == 2
     figure(1);
 
     for i = 1:6,
@@ -176,8 +179,26 @@ if plottype == 'sensor_cap'
         m = mean(capacitor_value(i*3,count-9:count), 2)/1000;
         title(sprintf('TX %d, C = %3.3f pf', i, m));
     end
+end 
+if mode == 3
+    figure(2);
+    i = 4; 
+    k = (i-1)*2+1;
 
+    % fc = 2; 
+    % fs = 5; 
+    % 
+    % [b, a] = butter(2, fc/(fs/2)); 
+    % 
+    % filtered_sig = filtfilt(b, a, sensorvalues(k,:)); 
+       
+    %plot(filtered_sig); 
+    plot(sensorvalues(k,:)); 
+    str = sprintf('Sensor %d at %3.3f', i, value(k));
+    title(str);
+end
 
+%end 
 % 
 %     m = max(max(capacitor_value));
 %     mv = mean(capacitor_value,2);
@@ -198,7 +219,7 @@ if plottype == 'sensor_cap'
 %     end
 end
 
-end
+
 
 
 
