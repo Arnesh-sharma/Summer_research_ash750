@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "MyLibrary")(type "KiCad")(uri "/Users/npat025/Dropbox (Uni of Auckland)/kicad/moisture_sensor1/MyLibrary.kicad_sym")(options "")(descr ""))
+)
